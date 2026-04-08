@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bs Boutique | Academic Precision in Living</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FFF5F7; color: #57534e; }
+        h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
+        .product-card:hover .cart-btn { opacity: 1; transform: translateY(0); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; }
+    </style>
+</head>
+<body x-data="boutiqueApp()">
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-pink-100">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold tracking-tighter serif italic">Bs Boutique</div>
+            <div class="flex items-center space-x-8">
+                <button @click="cartOpen = true" class="relative group">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-colors group-hover:text-pink-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span x-show="cart.length > 0" x-text="cart.length" class="absolute -top-2 -right-2 bg-pink-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="max-w-7xl mx-auto px-6 py-20 text-center">
+        <span class="uppercase tracking-[0.3em] text-xs mb-4 block text-pink-400 font-semibold">Curated Home Decor</span>
+        <h1 class="text-5xl md:text-7xl mb-6">Where academic precision <br><span class="italic text-stone-400">meets the art of living.</span></h1>
+        <p class="max-w-2xl mx-auto text-lg leading-relaxed text-stone-500 font-light">
+            Founded by international PhD researchers, bringing a meticulous eye for detail and rigorous quality control to your home aesthetic.
+        </p>
+    </header>
+
+    <section class="max-w-7xl mx-auto px-6 mb-12">
+        <div class="flex flex-wrap gap-4 justify-center border-y border-pink-100 py-6">
+            <template x-for="cat in categories">
+                <button @click="filter = cat" 
+                        :class="filter === cat ? 'bg-stone-600 text-white' : 'bg-white text-stone-600 border-stone-200'"
+                        class="px-6 py-2 rounded-full text-sm transition-all border hover:border-stone-600" 
+                        x-text="cat"></button>
+            </template>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-10 pb-20">
+        <template x-for="product in filteredProducts" :key="product.id">
+            <div class="product-card group bg-white p-4 rounded-2xl shadow-sm transition-all hover:shadow-xl hover:-translate-y-1">
+                <div class="aspect-square bg-stone-100 rounded-xl mb-6 overflow-hidden relative">
+                    <img :src="product.image || 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=500'" class="w-full h-full object-cover" :alt="product.name">
+                    <button @click="addToCart(product)" class="cart-btn absolute bottom-4 left-4 right-4 bg-stone-800 text-white py-3 rounded-lg opacity-0 translate-y-4 transition-all duration-300 flex items-center justify-center space-x-2">
+                        <span>Add to Collection</span>
+                    </button>
+                </div>
+                <h3 class="text-xl mb-1 truncate" x-text="product.name"></h3>
+                <p class="text-sm text-stone-400 mb-4 line-clamp-2" x-text="product.description"></p>
+                <div class="flex justify-between items-center">
+                    <span class="text-lg font-semibold text-stone-800">₹<span x-text="product.price"></span></span>
+                    <span class="text-[10px] uppercase tracking-widest text-pink-400 font-bold" x-text="product.category"></span>
+                </div>
+            </div>
+        </template>
+    </main>
+
+    <section class="bg-white py-24 border-t border-pink-100">
+        <div class="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-4xl mb-8">Our Philosophy: <br><span class="italic text-stone-400">Research-Backed Quality</span></h2>
+                <div class="space-y-6 text-stone-500 leading-relaxed">
+                    <p>As researchers, we don’t just "source" products; we investigate them. Every piece of crockery undergoes rigorous double-checks for structural integrity and glaze perfection.</p>
+                    <ul class="space-y-4">
+                        <li class="flex gap-4"><span class="text-pink-400 font-bold">01.</span> Rigorous QC before shipping.</li>
+                        <li class="flex gap-4"><span class="text-pink-400 font-bold">02.</span> 24/7 Expert Styling Assistance.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="bg-stone-50 p-12 rounded-3xl border border-stone-100">
+                <h3 class="serif text-2xl mb-4 italic text-stone-700">Shipping & Policies</h3>
+                <p class="text-sm mb-6 italic">"To maintain our commitment to affordable luxury, we operate with a specific set of guidelines."</p>
+                <p class="text-sm text-stone-500"><strong>Note on Returns:</strong> We maintain a No-Return Policy to ensure items never endure multiple transit cycles, guaranteeing pristine condition.</p>
+            </div>
+        </div>
+    </section>
+
+    <div x-show="cartOpen" class="fixed inset-0 z-[60] overflow-hidden" style="display: none;">
+        <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" @click="cartOpen = false"></div>
+        <div class="absolute inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl p-8 flex flex-col">
+            <div class="flex justify-between items-center mb-10">
+                <h2 class="text-3xl serif">Your Selection</h2>
+                <button @click="cartOpen = false" class="text-stone-400 hover:text-stone-800">
+                    <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-2">
+                <template x-if="cart.length === 0">
+                    <p class="text-center text-stone-400 py-20 italic">Your collection is currently empty.</p>
+                </template>
+                <template x-for="(item, index) in cart" :key="index">
+                    <div class="flex gap-4 mb-6 pb-6 border-b border-stone-100">
+                        <div class="w-20 h-20 bg-stone-100 rounded-lg overflow-hidden">
+                            <img :src="item.image || 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=500'" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-stone-800" x-text="item.name"></h4>
+                            <p class="text-stone-400 text-sm">₹<span x-text="item.price"></span></p>
+                            <button @click="removeFromCart(index)" class="text-xs text-red-400 mt-2 underline">Remove</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="pt-8 border-t border-stone-100">
+                <div class="flex justify-between text-xl mb-8">
+                    <span>Total Estimate</span>
+                    <span class="font-bold">₹<span x-text="cartTotal()"></span></span>
+                </div>
+                <button @click="sendWhatsAppOrder()" class="w-full bg-[#25D366] text-white py-4 rounded-xl font-bold flex items-center justify-center space-x-3 hover:brightness-110 transition-all">
+                    <span>Order via WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-stone-800 text-stone-400 py-16">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h2 class="text-white serif italic text-3xl mb-4">Bs Boutique</h2>
+            <p class="mb-8">Academic precision in every piece.</p>
+            <div class="flex justify-center space-x-6 text-sm mb-8">
+                <p>+91 89816 80784</p>
+                <span>|</span>
+                <p>Kolkata, India</p>
+            </div>
+            <p class="text-[10px] uppercase tracking-widest opacity-50">&copy; 2026 Bs Boutique. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function boutiqueApp() {
+            return {
+                cartOpen: false,
+                filter: 'All',
+                cart: [],
+                categories: ['All', 'Crockery', 'Glassware', 'Decor', 'Textiles'],
+                
+                products: [
+                    { id: 1, image:'PRODUCTS/1.5l-cactus-print-casserole.png', name: 'Glass Casserole', description: '1.5 litres borosilicate cactus print glass casserole', price: 750, category: 'Glassware' },
+
+                    { id: 2, image:'PRODUCTS/1.8L-printed-glass-saucepan.png', name: 'Glass Sauce Pan', description: '1.8 litres floral printed glass sauce pan with lid and wooden handle', price: 1400, category: 'Glassware' },
+
+                    { id: 3, image:'PRODUCTS/2L-wildflower-glass-casserole.png', name: 'Glass Casserole', description: '2 litres spring wildflower print soda lime glass, casserole with lid', price: 500, category: 'Glassware' },
+
+                    { id: 4, image:'PRODUCTS/16x8in-saradine-fish-baking-tray.png', name: 'Ceramic Baking Tray', description: '16 inches long 8 inches depth ceramic baking tray with sardine fish', price: 800, category: 'Crockery' },
+
+                    { id: 5, image:'PRODUCTS/21.5cm-grill-plate.png', name: 'Ceramic Grill Plate', description: '21.5 cm ceramic grill plate', price: 400, category: 'Crockery' },
+
+                    { id: 6, image:'PRODUCTS/0.5ml-colorful-glass-jar.png', name: 'Colourful Glass Jars', description: '500 ml square colourful glass jars. Available in colours Yellow and Pink', price: 100, category: 'Glassware' },
+
+                    { id: 7, image:'PRODUCTS/1.2l-oil-jug.png', name: 'Borosilicate Measuring Jug', description: 'Borosilicate 1.2 litres measuring jug with a rubber cap and air tight bamboo lid', price: 350, category: 'Glassware' },
+
+                    { id: 8, image:'PRODUCTS/1.2l-amberglass-jug.png', name: 'Borosilicate Amber Jug', description: 'Borosilicate Amber 1.2 litres jug with airtight bamboo lid with six Amber glasses', price: 1000, category: 'Glassware' },
+
+                    { id: 9, image:'PRODUCTS/cherry-juice-jar.png', name: 'Borosilicate bow glass', description: 'Borosilicate bow glass, 500 ml', price: 300, category: 'Glassware' },
+
+                    { id: 10, image:'PRODUCTS/3.2l-juice-jar-woodenstand.png', name: 'Borosilicate glass', description: 'Borosilicate glass with floral print 3.2 litres juice with wooden stand', price: 900, category: 'Glassware' },
+
+                    { id: 11, image:'PRODUCTS/honey-jar.png', name: 'Borosilicate Honey Jar', description: 'Borosilicate honey jar with wooden dipper', price: 360, category: 'Glassware' },
+
+                    { id: 12, image:'PRODUCTS/circle-green-floral-print-platter.png', name: 'Round Ceramic Platter', description: 'Floral printed 9 inches round ceramic platter with handles(Green)', price: 700, category: 'Crockery' },
+
+                    { id: 13, image:'PRODUCTS/circle-red-floral-print-platter.png', name: 'Round Ceramic Platter', description: 'Floral printed 9 inches round ceramic platter with handles(Red)', price: 700, category: 'Crockery' },
+
+                    { id: 14, image:'PRODUCTS/2.8L-flowerbear-glass-casserole.png', name: 'Borosilicate Glass Casserole', description: '2.8 litres Floral printed borosilicate glass casserole with lid', price: 1200, category: 'Glassware' },
+
+                    { id: 15, image:'PRODUCTS/square-green-floral-print-platter.png', name: 'Printed Ceramic Platter', description: 'Green square floral printed ceramic platter, 9 inches long', price: 700, category: 'Crockery' },
+
+                    { id: 16, image:'PRODUCTS/1-printed-bathtowel.png', name: 'Bath Towels (Grey)', description: 'Set of two cotton bath towels 30x60 inches Grey', price: 550, category: 'Textiles' },
+
+                    { id: 17, image:'PRODUCTS/2-printed-bathtowel.png', name: 'Bath Towels (Maroon)', description: 'Set of two cotton bath towels 30x60 inches Maroon', price: 550, category: 'Textiles' },
+
+                    { id: 18, image:'PRODUCTS/3-printed-bathtowel.png', name: 'Bath Towels (Blue)', description: 'Set of two cotton bath towels 30x60 inches Blue', price: 550, category: 'Textiles' },
+
+                    { id: 19, image:'PRODUCTS/4-printed-bathtowel.png', name: 'Bath Towels (Peach)', description: 'Set of two cotton bath towels 30x60 inches Peach', price: 550, category: 'Textiles' },
+
+                    { id: 20, image:'PRODUCTS/square-red-floral-print-platter.png', name: 'Ceramic Baking Tray', description: 'Square ceramic baking tray 10 inches Red', price: 600, category: 'Crockery' },
+
+                    { id: 21, image:'PRODUCTS/japanese-ceramic-teapot-with-lid-lavender.png', name: 'Ceramic Floral Teapot (Blue)', description: 'Ceramic floral printed teapot Blue', price: 550, category: 'Crockery' },
+
+                    { id: 22, image:'PRODUCTS/japanese-ceramic-teapot-with-lid-red.png', name: 'Ceramic Floral Teapot (Red)', description: 'Ceramic floral printed teapot Red', price: 550, category: 'Crockery' },
+
+                    { id: 23, image:'PRODUCTS/japanese-ceramic-teapot-with-lid-with-strainer.png', name: 'Ceramic Floral Teapot (Pink)', description: 'Ceramic floral printed teapot Pink', price: 550, category: 'Crockery' },
+
+                    { id: 24, image:'PRODUCTS/circle-red-floral-print-platter.png', name: 'Ceramic Floral Teapot (Yellow)', description: 'Ceramic floral printed teapot Yellow', price: 550, category: 'Crockery' },
+
+                    { id: 25, image:'PRODUCTS/4-pattern-bowls.png', name: 'Ceramic Bowls', description: 'Set of two ceramic bowls with blue floral print', price: 350, category: 'Crockery' },
+
+                    { id: 26, image:'PRODUCTS/1-persian-carpet.png', name: 'Persian Carpet (1)', description: 'Persian carpets 5x7 feet 2mm thickness', price: 695, category: 'Decor' },
+                    
+                    { id: 27, image:'PRODUCTS/2-persian-carpet.png', name: 'Persian Carpet (2)', description: 'Persian carpets 5x7 feet 2mm thickness', price: 695, category: 'Decor' },
+                    
+                    { id: 28, image:'PRODUCTS/3-persian-carpet.png', name: 'Persian Carpet (3)', description: 'Persian carpets 5x7 feet 2mm thickness', price: 695, category: 'Decor' },
+                    
+                    { id: 29, image:'PRODUCTS/4-persian-carpet.png', name: 'Persian Carpet (4)', description: 'Persian carpets 5x7 feet 2mm thickness', price: 695, category: 'Decor' },
+                    
+                    { id: 30, image:'PRODUCTS/5-persian-carpet.png', name: 'Persian Carpet (5)', description: 'Persian carpets 5x7 feet 2mm thickness', price: 695, category: 'Decor' },
+                    
+                    { id: 31, image:'PRODUCTS/6-persian-carpet.png', name: 'Persian Carpet (6)', description: 'Persian carpets 5x7 feet 2mm thickness', price: 695, category: 'Decor' },
+                    
+                    { id: 32, image:'PRODUCTS/square-red-floral-print-platter.png', name: 'Printed Ceramic Platter', description: 'Red square floral printed ceramic platter 9 inches long', price: 700, category: 'Crockery' },
+
+                    { id: 33, image:'PRODUCTS/cotton-cushion-covers.png', name: 'Cotton Cushion Covers', description: 'Set of five hand block print 16x16 inches cotton cushion covers (set)', price: 450, category: 'Textiles' },
+
+                    { id: 34, image:'PRODUCTS/4-table-mat.png', name: 'Cotton Table Mats', description: 'Set of four 13 inches round jute cotton table mats (set)', price: 400, category: 'Textiles' },
+
+                    { id: 35, image:'PRODUCTS/amber-flowral-juice-glasses.png', name: 'Juice Glasses', description: 'Set of six Amber floral printed 500 ml juice glasses', price: 900, category: 'Glassware' },
+
+                    { id: 36, image:'PRODUCTS/round-borosilicate-jars.png', name: 'Borosilicate Glass Jars (Round)', description: 'Set of six round borosilicate glass 300ml jars with air tight bamboo lids', price: 700, category: 'Glassware' },
+
+                    { id: 37, image:'PRODUCTS/square-jar-set.png', name: 'Borosilicate Glass Jars (Square)', description: 'Set of six square borosilicate glass 300ml jars with air tight bamboo lid', price: 700, category: 'Glassware' },
+
+                    { id: 38, image:'PRODUCTS/amber-flowral-juice-glasses.png', name: 'Toughened Glass Jars', description: 'Set of six toughened glass jars with printed steel caps 300 ml', price: 500, category: 'Glassware' },
+
+                    { id: 39, image:'PRODUCTS/love-ceramic-plates.png', name: 'Ceramic pasta plates', description: 'Set of two ceramic heart pasta plates', price: 500, category: 'Crockery' },
+
+                    { id: 40, image:'PRODUCTS/flower-jute-cotton-cushion-cover.png', name: 'Cushion Covers (Jute)', description: 'Set of two jute cotton 12x42 inches cushion covers', price: 650, category: 'Textiles' },
+                    
+                    { id: 41, image:'PRODUCTS/jute-cotton-cushion-cover.png', name: 'Cushion Covers (Embroidery)', description: 'Set of two jute floral embroidery cotton 12x42 inches cushion covers', price: 650, category: 'Textiles' },
+
+                    { id: 42, image:'PRODUCTS/dry-fruit-container.png', name: 'Sheesham Dry Fruits Box', description: 'Sheesham wood large round dry fruits box with lid', price: 500, category: 'Decor' },
+
+                    { id: 43, image:'PRODUCTS/blue-knife.png', name: 'Kitchen Knives (Blue)', description: 'Stainless steel set of three printed kitchen knives Blue', price: 350, category: 'Decor' },
+
+                    { id: 44, image:'PRODUCTS/red-knife.png', name: 'Kitchen Knives (Red)', description: 'Stainless steel set of three printed kitchen knives Red', price: 350, category: 'Decor' },
+
+                    { id: 45, image:'PRODUCTS/green-knife.png', name: 'Kitchen Knives (Black)', description: 'Stainless steel set of three printed kitchen knives Black', price: 350, category: 'Decor' },
+                    
+                    { id: 46, image:'PRODUCTS/train-jar-set.png', name: 'Dry Fruits Train', description: 'Wooden hand-painted 5 compartments dry fruits train', price: 1100, category: 'Decor' }
+                ],
+
+                get filteredProducts() {
+                    if (this.filter === 'All') return this.products;
+                    return this.products.filter(p => p.category === this.filter);
+                },
+
+                addToCart(product) {
+                    this.cart.push(product);
+                    this.cartOpen = true;
+                },
+
+                removeFromCart(index) {
+                    this.cart.splice(index, 1);
+                },
+
+                cartTotal() {
+                    return this.cart.reduce((sum, item) => sum + item.price, 0);
+                },
+
+                sendWhatsAppOrder() {
+                    if (this.cart.length === 0) return alert("Your cart is empty.");
+                    
+                    let message = "Hello Bs Boutique! I would like to place an order:%0a%0a";
+                    this.cart.forEach((item, i) => {
+                        message += `${i+1}. ${item.name} - ₹${item.price}%0a`;
+                    });
+                    message += `%0a*Total Estimate: ₹${this.cartTotal()}*%0a%0aPlease confirm availability.`;
+                    
+                    const phone = "918981680784";
+                    window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
